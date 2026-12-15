@@ -10,7 +10,6 @@
           "preset_mode": {
             "default": "mdi:thermostat",
             "state": {
-              "thermostat": "mdi:thermostat",
               "always_on": "mdi:fire"
             }
           }
