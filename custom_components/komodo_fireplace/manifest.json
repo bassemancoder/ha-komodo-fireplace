@@ -1,0 +1,25 @@
+{
+  "domain": "komodo_fireplace",
+  "name": "Komodo / Source Pro Fireplace",
+  "bluetooth": [
+    {
+      "connectable": true,
+      "service_uuid": "18704c6e-19b9-4cbb-8100-42a459142300"
+    },
+    {
+      "connectable": true,
+      "local_name": "FirePlace*"
+    }
+  ],
+  "categories": ["climate.thermostats_heating"],
+  "codeowners": ["@bassemancoder"],
+  "config_flow": true,
+  "connectivity": ["bluetooth"],
+  "dependencies": ["bluetooth_adapters"],
+  "documentation": "https://github.com/bassemancoder/ha-komodo-fireplace",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/bassemancoder/ha-komodo-fireplace/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

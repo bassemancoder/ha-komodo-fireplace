@@ -1,0 +1,90 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {
+        "description": "Set up the Bluetooth fireplace at {address}?",
+        "data": {
+          "name": "Name"
+        }
+      },
+      "user": {
+        "description": "Pick the fireplace to add.",
+        "data": {
+          "address": "Fireplace",
+          "name": "Name"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This fireplace is already configured.",
+      "no_devices_found": "No fireplace found. Make sure it is plugged in and in range of a Bluetooth adapter or ESPHome Bluetooth proxy."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "keep_connected": "Keep the Bluetooth connection open",
+          "poll_interval": "Status refresh interval (seconds)"
+        },
+        "data_description": {
+          "keep_connected": "Commands respond in 1-2 seconds instead of 5-7, and other phones or devices cannot connect to the fireplace. Uses one Bluetooth connection slot permanently.",
+          "poll_interval": "How often the state is read. Changes made with the physical remote show up after this delay."
+        }
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heater": {
+        "name": "Heater",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "thermostat": "Thermostat",
+              "always_on": "Always on"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "flame_level": {
+        "name": "Flame brightness"
+      },
+      "log_light": {
+        "name": "Log light"
+      },
+      "sleep_timer": {
+        "name": "Sleep timer"
+      }
+    },
+    "select": {
+      "flame_color": {
+        "name": "Flame color",
+        "state": {
+          "yellow": "Yellow",
+          "blue": "Blue",
+          "yellow_blue": "Yellow + blue",
+          "cycle": "Color cycle",
+          "style_1": "Style 1",
+          "style_2": "Style 2",
+          "style_3": "Style 3",
+          "style_4": "Style 4",
+          "style_5": "Style 5"
+        }
+      }
+    },
+    "sensor": {
+      "room_temperature": {
+        "name": "Room temperature"
+      }
+    },
+    "switch": {
+      "power": {
+        "name": "Power"
+      }
+    }
+  }
+}

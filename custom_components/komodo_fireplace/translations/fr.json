@@ -1,0 +1,90 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {
+        "description": "Configurer le foyer Bluetooth à l'adresse {address} ?",
+        "data": {
+          "name": "Nom"
+        }
+      },
+      "user": {
+        "description": "Choisissez le foyer à ajouter.",
+        "data": {
+          "address": "Foyer",
+          "name": "Nom"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ce foyer est déjà configuré.",
+      "no_devices_found": "Aucun foyer trouvé. Vérifiez qu'il est branché et à portée d'un adaptateur Bluetooth ou d'un proxy Bluetooth ESPHome."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "keep_connected": "Garder la connexion Bluetooth ouverte",
+          "poll_interval": "Intervalle de mise à jour de l'état (secondes)"
+        },
+        "data_description": {
+          "keep_connected": "Les commandes répondent en 1 à 2 secondes au lieu de 5 à 7, et aucun autre téléphone ou appareil ne peut se connecter au foyer. Occupe en permanence une connexion Bluetooth.",
+          "poll_interval": "Fréquence de lecture de l'état. Les changements faits avec la télécommande apparaissent après ce délai."
+        }
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heater": {
+        "name": "Chauffage",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "thermostat": "Thermostat",
+              "always_on": "Toujours allumé"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "flame_level": {
+        "name": "Intensité de la flamme"
+      },
+      "log_light": {
+        "name": "Éclairage des bûches"
+      },
+      "sleep_timer": {
+        "name": "Minuterie de mise en veille"
+      }
+    },
+    "select": {
+      "flame_color": {
+        "name": "Couleur de la flamme",
+        "state": {
+          "yellow": "Jaune",
+          "blue": "Bleu",
+          "yellow_blue": "Jaune + bleu",
+          "cycle": "Cycle de couleurs",
+          "style_1": "Style 1",
+          "style_2": "Style 2",
+          "style_3": "Style 3",
+          "style_4": "Style 4",
+          "style_5": "Style 5"
+        }
+      }
+    },
+    "sensor": {
+      "room_temperature": {
+        "name": "Température de la pièce"
+      }
+    },
+    "switch": {
+      "power": {
+        "name": "Alimentation"
+      }
+    }
+  }
+}

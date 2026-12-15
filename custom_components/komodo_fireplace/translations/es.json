@@ -1,0 +1,90 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "confirm": {
+        "description": "¿Configurar la chimenea Bluetooth en {address}?",
+        "data": {
+          "name": "Nombre"
+        }
+      },
+      "user": {
+        "description": "Elige la chimenea que quieres añadir.",
+        "data": {
+          "address": "Chimenea",
+          "name": "Nombre"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Esta chimenea ya está configurada.",
+      "no_devices_found": "No se encontró ninguna chimenea. Comprueba que está enchufada y al alcance de un adaptador Bluetooth o de un proxy Bluetooth de ESPHome."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "keep_connected": "Mantener abierta la conexión Bluetooth",
+          "poll_interval": "Intervalo de actualización del estado (segundos)"
+        },
+        "data_description": {
+          "keep_connected": "Los comandos responden en 1 o 2 segundos en lugar de 5 a 7, y ningún otro teléfono o dispositivo puede conectarse a la chimenea. Ocupa una conexión Bluetooth de forma permanente.",
+          "poll_interval": "Cada cuánto se lee el estado. Los cambios hechos con el mando a distancia aparecen tras este intervalo."
+        }
+      }
+    }
+  },
+  "entity": {
+    "climate": {
+      "heater": {
+        "name": "Calefactor",
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "thermostat": "Termostato",
+              "always_on": "Siempre encendido"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "flame_level": {
+        "name": "Intensidad de la llama"
+      },
+      "log_light": {
+        "name": "Luz de los troncos"
+      },
+      "sleep_timer": {
+        "name": "Temporizador de apagado"
+      }
+    },
+    "select": {
+      "flame_color": {
+        "name": "Color de la llama",
+        "state": {
+          "yellow": "Amarillo",
+          "blue": "Azul",
+          "yellow_blue": "Amarillo + azul",
+          "cycle": "Ciclo de colores",
+          "style_1": "Estilo 1",
+          "style_2": "Estilo 2",
+          "style_3": "Estilo 3",
+          "style_4": "Estilo 4",
+          "style_5": "Estilo 5"
+        }
+      }
+    },
+    "sensor": {
+      "room_temperature": {
+        "name": "Temperatura de la habitación"
+      }
+    },
+    "switch": {
+      "power": {
+        "name": "Encendido"
+      }
+    }
+  }
+}
