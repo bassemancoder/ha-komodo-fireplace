@@ -1,0 +1,44 @@
+{
+  "entity": {
+    "climate": {
+      "heater": {
+        "default": "mdi:radiator",
+        "state": {
+          "off": "mdi:radiator-off"
+        },
+        "state_attributes": {
+          "preset_mode": {
+            "default": "mdi:thermostat",
+            "state": {
+              "always_on": "mdi:fire"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "flame_level": {
+        "default": "mdi:fire"
+      },
+      "log_light": {
+        "default": "mdi:campfire"
+      },
+      "sleep_timer": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "select": {
+      "flame_color": {
+        "default": "mdi:palette"
+      }
+    },
+    "switch": {
+      "power": {
+        "default": "mdi:fireplace",
+        "state": {
+          "off": "mdi:fireplace-off"
+        }
+      }
+    }
+  }
+}
