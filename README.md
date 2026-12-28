@@ -9,19 +9,29 @@ your Home Assistant host has Bluetooth.
 
 ## Supported fireplaces
 
-Any fireplace that shows up over Bluetooth as **`FirePlace`** should work.
+Any fireplace that shows up over Bluetooth as **`FirePlace`** can be added.
 
 | Model | Status |
 |---|---|
 | Komodo SP2618-HE-FGPBBT (FCC ID 2AFOO-SP2618FPBT) | Tested |
-| Other Source Pro Bluetooth models (FCC grantee `2AFOO`) | Probably work; please report |
-| 42-inch models with encrypted commands (`42INCHBT`) | **Experimental**: implemented from the vendor app, not tested on hardware |
+| Other Source Pro Bluetooth models that don't report a model name (FCC grantee `2AFOO`) | Probably work, not tested; please report |
+| 42-inch models (`42INCHBT`) and any other fireplace that reports a model name | [Read-only](#read-only-models) |
 
-The model is detected automatically. On 42-inch models, flame brightness and log light go from 0 to 4,
-the flame color is one of five animated styles, and the thermostat uses fixed steps
-(18, 21, 24, 27, 29, 32 °C). If you own one, please report whether it works, with your diagnostics.
+The model is detected automatically.
+
+### Read-only models
+
+Commands are only verified on the SP2618, which doesn't report a model name. Other models can use different
+commands and heater values, so when a fireplace reports a model name, the integration only reads its state: you get
+the room temperature sensor and the diagnostics, but no controls, and every command is blocked.
+
+**Do you own one of these?** Please [open a model report](https://github.com/bassemancoder/ha-komodo-fireplace/issues/new?template=model_report.yml)
+with your diagnostics. Controls for a model are only added once an owner has checked each command on the real
+fireplace. The results will be listed here with the model, firmware and observed effect.
 
 ## Features
+
+Read-only models only have the room temperature sensor.
 
 | Entity | Description |
 |---|---|
@@ -105,11 +115,11 @@ protection still applies.
 
 ## Command-line tool
 
-`scripts/fireplace_cli.py` controls the fireplace from a computer with the same client, which is handy for testing
-a new model:
+`scripts/fireplace_cli.py` controls the fireplace from a computer with the same client. On read-only models, only
+`status` works:
 
 ```bash
-pip install bleak bleak-retry-connector cryptography
+pip install bleak bleak-retry-connector
 python scripts/fireplace_cli.py status
 python scripts/fireplace_cli.py color blue
 ```

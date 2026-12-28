@@ -2,8 +2,8 @@
 
 The fireplace advertises as ``FirePlace`` and speaks newline-terminated JSON:
 commands are written to ``WRITE_UUID`` and the fireplace answers with its full
-state on ``NOTIFY_UUID``, terminated by CR LF. Models that report
-``"Nem":"42INCHBT"`` use different controls and encrypted commands.
+state on ``NOTIFY_UUID``, terminated by CR LF. Commands are only verified on the
+SP2618, so fireplaces that report another model are read-only.
 See ``docs/PROTOCOL.md``.
 
 This module has no Home Assistant imports so it can be used and tested standalone.
@@ -12,7 +12,6 @@ This module has no Home Assistant imports so it can be used and tested standalon
 from __future__ import annotations
 
 import asyncio
-import base64
 import contextlib
 import json
 import logging
@@ -24,7 +23,6 @@ from typing import Any
 from bleak.backends.device import BLEDevice
 from bleak.exc import BleakError
 from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
-from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,10 +39,6 @@ COMMAND_SPACING = 0.6
 
 CMD_STATUS = "Gin"
 TIMER_MAX_SECONDS = 9 * 3600
-
-MODEL_42INCH = "42INCHBT"
-# Fixed AES-128 key of the vendor app, used by 42INCHBT models. See docs/PROTOCOL.md.
-ENCRYPTION_KEY = bytes.fromhex("11f13121978e32b1261c9b64762072dd")
 
 
 @dataclass(frozen=True)
@@ -67,7 +61,6 @@ class HeaterSpec:
 
 @dataclass(frozen=True)
 class ModelProfile:
-    encrypted: bool
     flame_level: Control
     log_light: Control
     flame_color: Control
@@ -77,7 +70,6 @@ class ModelProfile:
 
 
 STANDARD = ModelProfile(
-    encrypted=False,
     flame_level=Control("Sfl", "fl", quoted=True),
     log_light=Control("Sll", "ll", quoted=False),
     flame_color=Control("Sfs", "fs", quoted=True),
@@ -89,23 +81,13 @@ STANDARD = ModelProfile(
     },
 )
 
-# Untested: reconstructed from the vendor app, no hardware available.
-INCH42 = ModelProfile(
-    encrypted=True,
-    flame_level=Control("Mbl", "Mbl", quoted=False),
-    log_light=Control("Sls", "Sls", quoted=True),
-    flame_color=Control("Mfs", "Mfs", quoted=True),
-    level_max=4,
-    flame_colors={i: f"style_{i}" for i in range(1, 6)},
-    heater={
-        True: HeaterSpec((18, 21, 24, 27, 29, 32), always_on=40, off=0),
-        False: HeaterSpec((65, 70, 75, 80, 85, 90), always_on=104, off=0),
-    },
-)
-
 
 class FireplaceError(Exception):
     """Communication with the fireplace failed."""
+
+
+class ReadOnlyError(FireplaceError):
+    """The fireplace is a model whose commands are not verified, so nothing was sent."""
 
 
 @dataclass(frozen=True)
@@ -133,7 +115,7 @@ class FireplaceState:
             except (TypeError, ValueError):
                 return default
 
-        profile = INCH42 if data.get("Nem") == MODEL_42INCH else STANDARD
+        profile = STANDARD
         return cls(
             profile=profile,
             power=num("po") == 1,
@@ -154,6 +136,11 @@ class FireplaceState:
         return self.raw.get("Nem")
 
     @property
+    def read_only(self) -> bool:
+        """Whether commands are blocked. The verified SP2618 does not report a model."""
+        return "Nem" in self.raw
+
+    @property
     def heater(self) -> HeaterSpec:
         return self.profile.heater[self.is_celsius]
 
@@ -171,13 +158,6 @@ class FireplaceState:
         if self.heater_setting in self.heater.setpoints:
             return self.heater_setting
         return None
-
-
-def encrypt_command(plaintext: bytes, iv: str) -> bytes:
-    """Encrypt a command the way the vendor app does for 42INCHBT models."""
-    padded = plaintext + b"\0" * (-len(plaintext) % 16)
-    encryptor = Cipher(algorithms.AES(ENCRYPTION_KEY), modes.CBC(iv.encode("ascii"))).encryptor()
-    return base64.b64encode(encryptor.update(padded) + encryptor.finalize()) + b"\n"
 
 
 class KomodoFireplace:
@@ -262,6 +242,8 @@ class KomodoFireplace:
         return await self._send({"C": "Stt", "v1": str(value)})
 
     async def _send(self, payload: dict[str, Any]) -> FireplaceState:
+        if payload["C"] != CMD_STATUS and (state := await self._state()).read_only:
+            raise ReadOnlyError(f"Model {state.model} is read-only: its commands are not verified on hardware")
         async with self._command_lock:
             try:
                 try:
@@ -299,18 +281,6 @@ class KomodoFireplace:
         if self.state.error:
             _LOGGER.warning("%s reports error %s; restarting the fireplace may help", self.address, self.state.error)
 
-    def _encode(self, payload: dict[str, Any]) -> tuple[bytes, bool]:
-        """Return the bytes to write and whether they are encrypted."""
-        data = (json.dumps(payload, separators=(",", ":")) + "\n").encode()
-        if payload["C"] == CMD_STATUS or not self.state or not self.state.profile.encrypted:
-            return data, False
-        iv = str(self.state.raw.get("iv", ""))
-        if len(iv.encode("ascii", "replace")) != 16:
-            # The vendor app also falls back to plain text when it has no valid IV.
-            _LOGGER.warning("%s: invalid encryption IV %r, sending unencrypted", self.address, iv)
-            return data, False
-        return encrypt_command(data, iv), True
-
     async def _exchange(self, payload: dict[str, Any], wait_for: float) -> dict[str, Any] | None:
         """Send one command and return its reply, or None if none arrives within ``wait_for`` seconds."""
         client = await self._ensure_connected()
@@ -319,13 +289,10 @@ class KomodoFireplace:
             await asyncio.sleep(wait)
         self._buffer = ""
         self._reply = asyncio.get_running_loop().create_future()
-        data, encrypted = self._encode(payload)
+        data = (json.dumps(payload, separators=(",", ":")) + "\n").encode()
         _LOGGER.debug("%s -> %s %s", self.address, payload, data)
         try:
             await client.write_gatt_char(WRITE_UUID, data, response=True)
-            if encrypted:
-                # The vendor app follows every encrypted command with this literal.
-                await client.write_gatt_char(WRITE_UUID, b"null", response=True)
             self._last_command = time.monotonic()
             return await asyncio.wait_for(self._reply, wait_for)
         except TimeoutError:

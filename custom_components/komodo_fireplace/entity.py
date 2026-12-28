@@ -28,7 +28,7 @@ class KomodoEntity(CoordinatorEntity[KomodoCoordinator]):
             connections={(CONNECTION_BLUETOOTH, address)},
             name=entry.title,
             manufacturer="Source Pro Industries",
-            model=f"Bluetooth electric fireplace ({model}, experimental)" if model else "Bluetooth electric fireplace",
+            model=f"Bluetooth electric fireplace ({model}, read-only)" if model else "Bluetooth electric fireplace",
         )
 
     @property

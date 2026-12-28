@@ -35,6 +35,12 @@
       }
     }
   },
+  "issues": {
+    "read_only_model": {
+      "title": "{name} est en lecture seule",
+      "description": "Votre foyer indique le modèle {model}. Ses commandes n'ont pas été vérifiées sur un vrai appareil : l'intégration lit seulement son état. Vous avez la température de la pièce, mais aucune commande.\n\nPour aider à activer les commandes de ce modèle, sélectionnez **En savoir plus**."
+    }
+  },
   "entity": {
     "climate": {
       "heater": {
@@ -67,12 +73,7 @@
           "yellow": "Jaune",
           "blue": "Bleu",
           "yellow_blue": "Jaune + bleu",
-          "cycle": "Cycle de couleurs",
-          "style_1": "Style 1",
-          "style_2": "Style 2",
-          "style_3": "Style 3",
-          "style_4": "Style 4",
-          "style_5": "Style 5"
+          "cycle": "Cycle de couleurs"
         }
       }
     },

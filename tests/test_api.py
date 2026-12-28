@@ -16,13 +16,9 @@ class FakeLink:
         self.fireplace = fireplace
         self.state = dict(state)
         self.sent: list[dict] = []
-        self.writes: list[bytes] = []
         self.is_connected = True
 
     async def write_gatt_char(self, _uuid, data: bytes, response: bool) -> None:
-        self.writes.append(bytes(data))
-        if not data.startswith(b"{"):
-            return  # encrypted commands are only recorded
         command = json.loads(data)
         self.sent.append(command)
         reply = self._handle(command)
@@ -95,6 +91,7 @@ def test_timer_fields(api):
 
 async def test_status_reassembled_from_chunks(fireplace):
     state = await fireplace.update()
+    assert not state.read_only
     assert state.power and state.flame_level == 3 and state.current_temp == 24
 
 
@@ -127,46 +124,34 @@ async def test_commands_notify_callbacks_but_polls_do_not(fireplace):
     assert [s.flame_level for s in seen] == [1]
 
 
-# 42INCHBT models: no hardware available, so these follow the vendor app's code.
-IV = "A1b2C3d4E5f6G7h8"
-STATE_42 = {"Nem": "42INCHBT", "iv": IV, "po": 1, "tc": 1, "tt": 24, "Sls": 2, "Mbl": 1, "Mfs": 5}
+STATE_42 = {"Nem": "42INCHBT", "iv": "A1b2C3d4E5f6G7h8", "po": 1, "tc": 1, "tp": 21, "tt": 24, "Sls": 2, "Mbl": 1}
 
 
+@pytest.mark.parametrize("model", ["42INCHBT", "SOMETHING_NEW", ""])
 @pytest.mark.parametrize(
-    ("command", "expected"),
+    ("method", "args"),
     [
-        # Computed with the vendor app's Java code: AES/CBC/NoPadding + Android Base64.NO_WRAP.
-        (b'{"C":"Spo","v1":"1"}\n', b"OSmOJUdNSyYhTJK7vEwJi/sDVaBgKO9Id2J3B8D7qPs=\n"),
-        (b'{"C":"Mbl","v1":3}\n', b"nswdnLSu0e/OrZ8Z/d9yV+sD8yXEZbXXP0BCNmwfC9A=\n"),
+        ("set_power", (True,)),
+        ("set_flame_level", (3,)),
+        ("set_log_light", (3,)),
+        ("set_flame_color", (2,)),
+        ("set_celsius", (False,)),
+        ("set_timer", (600,)),
+        ("set_target_temperature", (21,)),
+        ("set_heater_always_on", ()),
+        ("set_heater_off", ()),
     ],
 )
-def test_encryption_matches_vendor_app(api, command, expected):
-    assert api.encrypt_command(command, IV) == expected
+async def test_unverified_models_never_receive_commands(api, monkeypatch, model, method, args):
+    fireplace = _connected_fireplace(api, monkeypatch, {**STATE_42, "Nem": model})
+    with pytest.raises(api.ReadOnlyError):
+        await getattr(fireplace, method)(*args)  # as the first call, before the model is known
+    with pytest.raises(api.ReadOnlyError):
+        await getattr(fireplace, method)(*args)
+    assert fireplace.link.sent == [{"C": "Gin"}]
 
 
-@pytest.mark.parametrize(
-    ("tt", "on", "always", "target"),
-    [(0, False, False, None), (40, True, True, None), (24, True, False, 24), (23, True, False, None)],
-)
-def test_42inch_state_decoding(api, tt, on, always, target):
-    state = api.FireplaceState.from_json({**STATE_42, "tt": tt})
-    assert (state.flame_level, state.log_light, state.flame_color) == (1, 2, 5)
-    assert (state.heater_on, state.heater_always_on, state.target_temp) == (on, always, target)
-
-
-async def test_42inch_commands_are_encrypted(api, monkeypatch):
-    fireplace = _connected_fireplace(api, monkeypatch, STATE_42)
-    await fireplace.update()
-    await fireplace.set_flame_level(3)
-    assert fireplace.link.writes[-3:] == [
-        api.encrypt_command(b'{"C":"Mbl","v1":3}\n', IV),
-        b"null",
-        b'{"C":"Gin"}\n',  # the status request stays in plain text
-    ]
-
-
-async def test_42inch_setpoint_snaps_to_supported_step(api, monkeypatch):
-    fireplace = _connected_fireplace(api, monkeypatch, STATE_42)
-    await fireplace.update()
-    await fireplace.set_target_temperature(25.6)
-    assert fireplace.link.writes[-3] == api.encrypt_command(b'{"C":"Stt","v1":"27"}\n', IV)
+async def test_unverified_model_state_is_readable(api, monkeypatch):
+    state = await _connected_fireplace(api, monkeypatch, STATE_42).update()
+    assert state.read_only
+    assert (state.model, state.power, state.is_celsius, state.current_temp) == ("42INCHBT", True, True, 21)

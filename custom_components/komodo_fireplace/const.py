@@ -1,6 +1,7 @@
 """Constants for the Komodo / Source Pro Fireplace integration."""
 
 DOMAIN = "komodo_fireplace"
+READ_ONLY_URL = "https://github.com/bassemancoder/ha-komodo-fireplace#read-only-models"
 
 CONF_KEEP_CONNECTED = "keep_connected"
 CONF_POLL_INTERVAL = "poll_interval"

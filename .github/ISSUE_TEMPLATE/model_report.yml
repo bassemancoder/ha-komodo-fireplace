@@ -1,0 +1,40 @@
+name: Model report
+description: Report a fireplace model that is read-only or not listed as tested.
+title: "Model report: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping! Controls for a model are only added once an owner has checked each command on the real fireplace.
+  - type: input
+    id: model
+    attributes:
+      label: Fireplace model
+      description: Brand, model number and FCC ID from the label on the fireplace.
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware version
+      description: From the label, the manual or the vendor app. Write "unknown" if you can't find it.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Open the fireplace's device page in Home Assistant, select **Download diagnostics**, and attach the file here.
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: What works and what doesn't
+      description: Does the room temperature match? If your model has controls, what does the fireplace physically do for each one?
+  - type: checkboxes
+    id: testing
+    attributes:
+      label: Testing
+      options:
+        - label: I'm willing to test commands for this model while standing next to the fireplace.

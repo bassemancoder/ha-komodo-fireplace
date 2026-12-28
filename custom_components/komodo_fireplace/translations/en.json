@@ -35,6 +35,12 @@
       }
     }
   },
+  "issues": {
+    "read_only_model": {
+      "title": "{name} is read-only",
+      "description": "Your fireplace reports model {model}. Its commands have not been verified on real hardware, so the integration only reads its state: you get the room temperature, but no controls.\n\nIf you want to help get controls enabled for this model, select **Learn more**."
+    }
+  },
   "entity": {
     "climate": {
       "heater": {
@@ -67,12 +73,7 @@
           "yellow": "Yellow",
           "blue": "Blue",
           "yellow_blue": "Yellow + blue",
-          "cycle": "Color cycle",
-          "style_1": "Style 1",
-          "style_2": "Style 2",
-          "style_3": "Style 3",
-          "style_4": "Style 4",
-          "style_5": "Style 5"
+          "cycle": "Color cycle"
         }
       }
     },

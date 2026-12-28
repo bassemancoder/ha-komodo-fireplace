@@ -68,18 +68,19 @@ Seen in the newer app but not decoded: see [Other models](#other-models).
 | `tt` | Heater setting (see `Stt`) |
 | `ch`, `cm`, `cs` | Hours, minutes and seconds of a running counter; resets when the fireplace is switched off |
 | `12` | Unknown, always `"1"` |
-| `Nem` | Model identifier. Absent on the SP2618; `"42INCHBT"` selects the encrypted protocol below |
+| `Nem` | Model identifier. Absent on the SP2618; the integration is read-only when it is present |
 | `ERR` | Error code. Above 0, the vendor app shows "Unknown Error: please restart your fireplace" |
-| `iv` | Encryption IV for `42INCHBT` models |
+| `iv` | Encryption IV, `42INCHBT` models only |
 
 When the fireplace is off, `fl`, `fs` and `ll` are left out of the state.
 
 ## Other models
 
-### `42INCHBT` models (experimental)
+### `42INCHBT` models (not verified)
 
-Implemented in the integration from the vendor app's code (version 1.5.9), but **not tested on
-hardware**. Please open an issue with your diagnostics if you own one of these models.
+Taken from the vendor app's code (version 1.5.9) and **not tested on hardware**. The integration does
+not implement these commands: it only reads the state of these models. Please open an issue with your
+diagnostics if you own one.
 
 The state includes `"Nem":"42INCHBT"` and an `iv` string. The state request (`Gin`) and all
 replies stay in plain JSON; every other command is encrypted:

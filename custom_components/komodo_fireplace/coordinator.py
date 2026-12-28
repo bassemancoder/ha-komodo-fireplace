@@ -6,6 +6,7 @@ import logging
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -31,6 +32,7 @@ class KomodoCoordinator(DataUpdateCoordinator[FireplaceState]):
             update_interval=timedelta(seconds=entry.options.get(CONF_POLL_INTERVAL, DEFAULT_POLL_INTERVAL)),
         )
         self.client = client
+        self.platforms: list[Platform] = []
         # The fireplace forgets the thermostat setpoint when the heater is switched
         # off, so remember it to restore when the heater comes back on.
         self.last_target: int | None = None
