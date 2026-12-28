@@ -35,6 +35,12 @@
       }
     }
   },
+  "issues": {
+    "read_only_model": {
+      "title": "{name} es de solo lectura",
+      "description": "Tu chimenea indica el modelo {model}. Sus comandos no se han verificado en un aparato real, así que la integración solo lee su estado: tienes la temperatura de la habitación, pero ningún control.\n\nSi quieres ayudar a activar los controles de este modelo, selecciona **Más información**."
+    }
+  },
   "entity": {
     "climate": {
       "heater": {
@@ -67,12 +73,7 @@
           "yellow": "Amarillo",
           "blue": "Azul",
           "yellow_blue": "Amarillo + azul",
-          "cycle": "Ciclo de colores",
-          "style_1": "Estilo 1",
-          "style_2": "Estilo 2",
-          "style_3": "Estilo 3",
-          "style_4": "Estilo 4",
-          "style_5": "Estilo 5"
+          "cycle": "Ciclo de colores"
         }
       }
     },

@@ -1,16 +1,18 @@
 """Control the fireplace from a computer, without Home Assistant.
 
-Uses the same client as the integration. Requires: pip install bleak bleak-retry-connector cryptography
+Uses the same client as the integration. Requires: pip install bleak bleak-retry-connector
 
 Usage:
   python scripts/fireplace_cli.py [--address AA:BB:CC:DD:EE:FF] status
   python scripts/fireplace_cli.py power on|off
-  python scripts/fireplace_cli.py flame 0-5          (0-4 on 42-inch models)
-  python scripts/fireplace_cli.py color yellow|blue|yellow_blue|cycle   (style_1..style_5 on 42-inch models)
-  python scripts/fireplace_cli.py logs 0-5           (0-4 on 42-inch models)
+  python scripts/fireplace_cli.py flame 0-5
+  python scripts/fireplace_cli.py color yellow|blue|yellow_blue|cycle
+  python scripts/fireplace_cli.py logs 0-5
   python scripts/fireplace_cli.py heater off|always|<setpoint>
   python scripts/fireplace_cli.py unit c|f
   python scripts/fireplace_cli.py timer <minutes>
+
+Fireplaces that report a model other than the verified SP2618 only support "status".
 """
 
 from __future__ import annotations
@@ -41,6 +43,13 @@ async def find_device(address: str | None):
 
 def describe(state) -> str:
     unit = "°C" if state.is_celsius else "°F"
+    if state.read_only:
+        return (
+            f"model:       {state.model} (read-only)\n"
+            f"power:       {'on' if state.power else 'off'}\n"
+            f"room temp:   {state.current_temp}{unit}\n"
+            f"raw:         {state.raw}"
+        )
     if not state.heater_on:
         heater = "off"
     elif state.heater_always_on:
@@ -93,6 +102,8 @@ async def run(args: argparse.Namespace) -> None:
     }
     try:
         print(describe(await commands[args.command]()))
+    except api.FireplaceError as err:
+        sys.exit(str(err))
     finally:
         await fireplace.disconnect()
 
