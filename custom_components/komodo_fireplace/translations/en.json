@@ -67,6 +67,13 @@
       }
     },
     "select": {
+      "display_unit": {
+        "name": "Display unit",
+        "state": {
+          "celsius": "Celsius (°C)",
+          "fahrenheit": "Fahrenheit (°F)"
+        }
+      },
       "flame_color": {
         "name": "Flame color",
         "state": {

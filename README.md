@@ -42,6 +42,7 @@ Read-only models only have the room temperature sensor.
 | Log light (number) | 0–5 |
 | Sleep timer (number) | Minutes left until the fireplace turns off; set a value to start, 0 to cancel (max 9 h) |
 | Room temperature (sensor) | Temperature measured by the fireplace |
+| Display unit (select) | °C or °F on the fireplace's own display. Unknown after a restart until the fireplace is turned on |
 
 Home Assistant converts temperatures to your unit system automatically, whatever unit the fireplace's own display uses.
 
