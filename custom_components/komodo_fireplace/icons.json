@@ -28,6 +28,12 @@
       }
     },
     "select": {
+      "display_unit": {
+        "default": "mdi:temperature-celsius",
+        "state": {
+          "fahrenheit": "mdi:temperature-fahrenheit"
+        }
+      },
       "flame_color": {
         "default": "mdi:palette"
       }

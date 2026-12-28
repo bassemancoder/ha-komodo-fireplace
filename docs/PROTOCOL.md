@@ -72,7 +72,7 @@ Seen in the newer app but not decoded: see [Other models](#other-models).
 | `ERR` | Error code. Above 0, the vendor app shows "Unknown Error: please restart your fireplace" |
 | `iv` | Encryption IV, `42INCHBT` models only |
 
-When the fireplace is off, `fl`, `fs` and `ll` are left out of the state.
+When the fireplace is off, `fl`, `fs` and `ll` are left out of the state. The reply can also be just `{"po":0}`.
 
 ## Other models
 

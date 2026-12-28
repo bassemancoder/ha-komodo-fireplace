@@ -67,6 +67,13 @@
       }
     },
     "select": {
+      "display_unit": {
+        "name": "Unidad de la pantalla",
+        "state": {
+          "celsius": "Celsius (°C)",
+          "fahrenheit": "Fahrenheit (°F)"
+        }
+      },
       "flame_color": {
         "name": "Color de la llama",
         "state": {

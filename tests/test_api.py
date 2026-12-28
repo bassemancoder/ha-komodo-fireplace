@@ -33,7 +33,9 @@ class FakeLink:
         code, value = command["C"], command.get("v1")
         if code == "Gin":
             return self.state
-        if code == "Spo":
+        if code == "Stc":
+            new = {"tc": int(value), "tp": 75, "tt": 76}  # the fireplace converts both temperatures
+        elif code == "Spo":
             new = {"po": int(value)}
             if value == "0":  # the fireplace drops the flame fields while off
                 self.state = {k: v for k, v in self.state.items() if k not in ("fl", "fs", "ll")}
@@ -114,6 +116,14 @@ async def test_heater_commands_use_fireplace_unit(fireplace):
     assert fireplace.link.sent[-1] == {"C": "Stt", "v1": "30"}  # clamped to the Celsius range
     await fireplace.set_heater_off()
     assert fireplace.link.sent[-1] == {"C": "Stt", "v1": "32"}
+
+
+async def test_heater_values_follow_the_display_unit(fireplace):
+    state = await fireplace.set_celsius(False)
+    assert fireplace.link.sent[-1] == {"C": "Stc", "v1": "0"}
+    assert (state.is_celsius, state.current_temp, state.target_temp) == (False, 75, 76)
+    await fireplace.set_heater_off()
+    assert fireplace.link.sent[-1] == {"C": "Stt", "v1": "88"}
 
 
 async def test_commands_notify_callbacks_but_polls_do_not(fireplace):
